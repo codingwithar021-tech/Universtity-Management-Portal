@@ -1,0 +1,6 @@
+@media print {
+  @page { size: landscape; margin: .4in; }
+  body * { visibility: hidden !important; }
+  #schedule-print-area, #schedule-print-area * { visibility: visible !important; }
+  #schedule-print-area { position: fixed; inset: 0; overflow: visible; border: 0; padding: 0; background: white; color: black; }
+}
