@@ -6,12 +6,23 @@ export const fetchDashboardData = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       let role = "";
-      try { role = JSON.parse(localStorage.getItem("user") || "{}").role || ""; } catch { /* use the least privileged default */ }
-      const [depts, students, faculty, courses, fees, notices, assignments] = await Promise.all([
-        api.get("/departments"), api.get("/students"), api.get("/faculty"), api.get("/courses"),
-        role === "Faculty" ? Promise.resolve({ data: [] }) : api.get("/ops/fees"),
-        api.get("/ops/notices"), api.get("/ops/assignments"),
-      ]);
+      try {
+        role = JSON.parse(localStorage.getItem("user") || "{}").role || "";
+      } catch {
+        /* use the least privileged default */
+      }
+      const [depts, students, faculty, courses, fees, notices, assignments] =
+        await Promise.all([
+          api.get("/departments"),
+          api.get("/students"),
+          api.get("/faculty"),
+          api.get("/courses"),
+          role === "Faculty"
+            ? Promise.resolve({ data: [] })
+            : api.get("/ops/fees"),
+          api.get("/ops/notices"),
+          api.get("/ops/assignments"),
+        ]);
 
       return {
         departments: depts.data,
@@ -23,9 +34,11 @@ export const fetchDashboardData = createAsyncThunk(
         assignments: assignments.data,
       };
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || "Failed to load data");
+      return rejectWithValue(
+        err.response?.data?.message || "Failed to load data",
+      );
     }
-  }
+  },
 );
 
 const universitySlice = createSlice({
