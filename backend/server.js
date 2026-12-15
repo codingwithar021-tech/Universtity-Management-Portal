@@ -12,6 +12,7 @@ import { ensureProfileColumns } from "./models/profileSchema.js";
 import { ensureFutureProofSchema } from "./config/initSchema.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import scheduleRoutes from "./routes/scheduleRoutes.js";
+import roomRoutes from "./routes/roomRoutes.js";
 
 const app = express();
 app.use(express.json());
@@ -49,6 +50,7 @@ app.use("/api/academics", academicRoutes);
 app.use("/api/ops", adminOpsRoutes);
 app.use("/api/payments", express.urlencoded({ extended: false }), paymentRoutes);
 app.use("/api/schedules", scheduleRoutes);
+app.use("/api/rooms", roomRoutes);
 
 if (!process.env.VERCEL) {
   const PORT = process.env.PORT || 3000;

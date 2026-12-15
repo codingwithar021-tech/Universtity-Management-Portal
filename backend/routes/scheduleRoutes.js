@@ -1,13 +1,20 @@
 import express from "express";
 import { verifyToken, allowRoles } from "../middleware/authMiddleware.js";
-import { fetchTimetable, addTimetableSlot, generateTimetable, removeTimetableSlot, fetchExams, addExamEntry, removeExamEntry } from "../controller/scheduleController.js";
+import {
+  fetchScheduleOptions,
+  fetchTimetable,
+  addTimetableSlot,
+  editTimetableSlot,
+  removeTimetableSlot,
+} from "../controller/scheduleController.js";
 
 const router = express.Router();
+
+router.get("/options", verifyToken, allowRoles("Admin"), fetchScheduleOptions);
 router.get("/timetable", verifyToken, fetchTimetable);
-router.post("/timetable/auto-generate", verifyToken, allowRoles("Admin"), generateTimetable);
+router.get("/my", verifyToken, fetchTimetable);
 router.post("/timetable", verifyToken, allowRoles("Admin"), addTimetableSlot);
+router.put("/timetable/:id", verifyToken, allowRoles("Admin"), editTimetableSlot);
 router.delete("/timetable/:id", verifyToken, allowRoles("Admin"), removeTimetableSlot);
-router.get("/exams", verifyToken, fetchExams);
-router.post("/exams", verifyToken, allowRoles("Admin"), addExamEntry);
-router.delete("/exams/:id", verifyToken, allowRoles("Admin"), removeExamEntry);
+
 export default router;

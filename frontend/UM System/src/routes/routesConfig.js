@@ -73,9 +73,9 @@ export const appRoutes = [
     roles: allRoles,
     group: "Academic Structure",
   },
-  {
+{
     path: "/schedules",
-    label: "Timetable & Exams",
+    label: "Class Timetable",
     icon: CalendarDays,
     element: createElement(Schedules),
     roles: allRoles,
