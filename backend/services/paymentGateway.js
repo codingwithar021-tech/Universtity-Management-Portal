@@ -23,13 +23,16 @@ const jazzcash = {
 };
 const sandbox = { name: "JazzCash", createCheckout: ({ merchant_ref }) => ({ mode: "sandbox", merchant_ref }), verify: () => true };
 export const gateways = { jazzcash, sandbox };
-
 export async function initiateFeePayment({ fee, student, provider = process.env.PAYMENT_PROVIDER || "jazzcash" }) {
   const adapter = gateways[provider] || gateways.jazzcash;
-  const live = adapter === jazzcash && adapter.configured();
+  // Temporarily forced to sandbox for demo — change back to `live ? adapter : sandbox` for live JazzCash
+  const live = false; // adapter === jazzcash && adapter.configured();
   const selected = live ? adapter : sandbox;
   const merchant_ref = `SMIU-${fee.id}-${crypto.randomBytes(8).toString("hex").toUpperCase()}`;
-  await db.query("INSERT INTO payment_transactions (fee_id, student_id, provider, merchant_ref, amount, currency, status) VALUES (?, ?, ?, ?, ?, ?, 'Initiated')", [fee.id, student.id, selected.name, merchant_ref, fee.amount, process.env.PAYMENT_CURRENCY || "PKR"]);
+  await db.query(
+    "INSERT INTO payment_transactions (fee_id, student_id, provider, merchant_ref, amount, currency, status) VALUES (?, ?, ?, ?, ?, ?, 'Initiated')",
+    [fee.id, student.id, selected.name, merchant_ref, fee.amount, process.env.PAYMENT_CURRENCY || "PKR"]
+  );
   return { merchant_ref, checkout: selected.createCheckout({ fee, student, merchant_ref }), provider: selected.name };
 }
 

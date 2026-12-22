@@ -29,7 +29,6 @@ export default function Navbar({ onMenuClick = () => {} }) {
     () => localStorage.getItem("theme") || "light",
   );
   const [avatarUrl, setAvatarUrl] = useState(user?.avatar_url || "");
-  console.log(user);
   
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

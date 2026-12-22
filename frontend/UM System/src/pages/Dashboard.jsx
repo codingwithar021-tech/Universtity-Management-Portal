@@ -266,7 +266,6 @@ export default function Dashboard() {
       attPie,
     };
   }, [isStudent, attendance, fees, results, profile, courses]);
-
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {/* ANIMATED WELCOME BOARD */}

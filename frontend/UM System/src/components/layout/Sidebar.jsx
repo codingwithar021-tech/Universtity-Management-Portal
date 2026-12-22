@@ -36,7 +36,11 @@ export default function Sidebar({ mobileOpen = false, onNavigate, onClose = () =
     <button type="button" aria-label="Close navigation menu" onClick={onClose} aria-hidden={!mobileOpen} tabIndex={mobileOpen ? 0 : -1} className={`fixed inset-0 z-40 bg-[var(--color-overlay)] transition-opacity duration-300 md:hidden ${mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"}`} />
     <aside className={`${drawerRendered ? "flex" : "hidden"} fixed inset-y-0 left-0 z-50 h-screen w-72 shrink-0 flex-col overflow-hidden border-r border-[var(--color-border)] bg-[var(--color-bg-card)] transition-transform duration-300 ease-out md:static md:z-auto md:flex md:w-64 md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full pointer-events-none md:pointer-events-auto"}`}>
       <div className="flex h-16 items-center gap-3 border-b border-[var(--color-border)] px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)] text-white"><img src="../../../dist/assets/logo.png" alt="" /></div>
+<div className="relative h-[40px] w-[40px] overflow-hidden rounded-[10px]">
+  <img src="/dist/logo.png" alt="Logo" className="h-full w-full object-contain" />
+</div>
+
+
         <div className="min-w-0"><p className="truncate text-sm font-bold tracking-tight text-[var(--color-text-main)]">SMIU Portal</p><p className="truncate text-[11px] text-[var(--color-text-muted)]">UM System</p></div>
         <button type="button" aria-label="Close navigation menu" onClick={onClose} className="ml-auto rounded-md p-2 text-[var(--color-text-muted)] md:hidden"><X className="h-5 w-5" /></button>
       </div>
