@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   ArrowRight,
+  BellRing,
+  BookOpen,
   Building2,
+  CalendarCheck2,
+  CreditCard,
   Eye,
   EyeOff,
   GraduationCap,
@@ -12,6 +16,7 @@ import {
   Mail,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +27,6 @@ const LOGO_SOURCES = [
   "/assets/smiu-logo.png",
   "/smiu-logo.png",
   "/logo.png",
-  "../dist/assets/logo.png",
 ];
 
 // 2. Add your SMIU Campus / Heritage Building image paths in this array
@@ -47,7 +51,31 @@ const ROLE_HINTS = [
   { id: "Admin", placeholder: "admin@smiu.edu.pk" },
 ];
 
+const PORTAL_MODULES = [
+  {
+    icon: BookOpen,
+    title: "Courses & Live CGPA",
+    desc: "Department-scoped catalogs, prerequisites, and real-time GPA tracking.",
+  },
+  {
+    icon: CalendarCheck2,
+    title: "QR & Manual Attendance",
+    desc: "Clash-free timetables with verified enrollment and instant attendance logs.",
+  },
+  {
+    icon: CreditCard,
+    title: "Digital Fee Challans",
+    desc: "Semester voucher generation, status tracking, and online payment workflow.",
+  },
+  {
+    icon: BellRing,
+    title: "Scoped Auto-Notices",
+    desc: "Targeted alerts for assignments, published results, schedules, and personal notices.",
+  },
+];
+
 export default function Login() {
+  const [showLogin, setShowLogin] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -57,7 +85,7 @@ export default function Login() {
   const [failedSlides, setFailedSlides] = useState({});
   const [error, setError] = useState("");
 
-  const { login, loading } = useAuth();
+  const { user, login, loading } = useAuth();
   const navigate = useNavigate();
 
   // Gentle 7-second crossfade slideshow for campus background images
@@ -68,6 +96,21 @@ export default function Login() {
     }, 7000);
     return () => clearInterval(timer);
   }, []);
+
+  // Close login modal on Escape key
+  useEffect(() => {
+    if (!showLogin) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setShowLogin(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showLogin]);
+
+  // If user is already logged in, redirect straight to dashboard
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -87,7 +130,7 @@ export default function Login() {
   const currentSlide = CAMPUS_SLIDES[slideIndex] || CAMPUS_SLIDES[0];
 
   return (
-    <div className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden bg-[#041f18] px-4 py-6 sm:px-6">
+    <div className="relative flex min-h-dvh w-full flex-col overflow-x-hidden bg-[#041f18] text-white">
       {/* Inline Keyframes for Subtle Ken Burns Zoom & Grid Drift */}
       <style>{`
         @keyframes smiuKenBurns {
@@ -112,7 +155,10 @@ export default function Login() {
       `}</style>
 
       {/* LAYER 1: CAMPUS BACKGROUND SLIDESHOW WITH FALLBACK */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
         {CAMPUS_SLIDES.map((slide, idx) => {
           const isActive = idx === slideIndex;
           const isBroken = Boolean(failedSlides[idx]);
@@ -151,235 +197,334 @@ export default function Login() {
         <div className="smiu-arch-grid absolute inset-0 opacity-70" />
       </div>
 
-      {/* MAIN AUTHENTICATION CONTAINER */}
-      <div className="relative z-10 grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.97] shadow-[0_24px_70px_-15px_rgba(0,0,0,0.65)] backdrop-blur-md lg:grid-cols-12">
-        {/* LEFT SHOWCASE PANEL (DESKTOP): SMIU HERITAGE & CAMPUS PREVIEW */}
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-[#064e3b] via-[#053e30] to-[#03261d] p-8 text-white lg:col-span-5 lg:flex">
-          {/* Decorative Heritage Border Accent */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-emerald-400 to-amber-400"
-          />
-
-          <div className="relative z-10 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-200">
-              <Building2 className="h-3.5 w-3.5 text-amber-300" />
-              <span>ESTABLISHED 1885 · KARACHI</span>
-            </div>
-
-            <div className="space-y-2.5">
-              <h2 className="text-[26px] font-extrabold leading-[1.2] tracking-tight text-white">
-                Sindh Madressatul Islam University
-              </h2>
-              <p className="text-[13px] leading-relaxed text-emerald-100/80">
-                Alma mater of Quaid-e-Azam Muhammad Ali Jinnah — unified digital academic
-                portal for students, faculty, and administration.
-              </p>
-            </div>
-
-            {/* Campus Slide Indicator & Caption */}
-            <div className="rounded-xl border border-white/10 bg-black/20 p-3.5 backdrop-blur-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200">
-                  <Sparkles className="h-3 w-3 text-amber-300" />
-                  Campus Archive
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {CAMPUS_SLIDES.map((s, idx) => (
-                    <button
-                      key={s.src}
-                      type="button"
-                      aria-label={`View campus slide ${idx + 1}`}
-                      onClick={() => setSlideIndex(idx)}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        idx === slideIndex
-                          ? "w-5 bg-amber-400"
-                          : "w-1.5 bg-white/35 hover:bg-white/60"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-              <p className="mt-1.5 text-xs font-medium text-white/90">
-                {currentSlide?.caption}
-              </p>
-            </div>
-          </div>
-
-          <div className="relative z-10 space-y-3 border-t border-white/15 pt-5 text-xs text-emerald-50/90">
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-              <span>Role-isolated access for Students, Faculty & Administration</span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-              <span>Timetables, results, assignments, digital IDs & fee portal</span>
-            </div>
-          </div>
-        </aside>
-
-        {/* RIGHT SIGN-IN FORM (MOBILE-FIRST, PRECISION ALIGNED) */}
-        <main className="flex flex-col justify-center bg-[var(--color-bg-card)] px-5 py-7 sm:px-9 sm:py-9 lg:col-span-7">
-          {/* Mobile-only Heritage Pill */}
-          <div className="mb-4 flex justify-center lg:hidden">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-main)] px-3 py-1 text-[11px] font-semibold text-[var(--color-text-muted)]">
-              <Building2 className="h-3 w-3 text-[var(--color-primary)]" />
-              SMIU · Est. 1885 · Karachi
-            </span>
-          </div>
-
-          {/* Brand Header & Optical Logo Alignment */}
-          <div className="mb-6 flex flex-col items-center text-center">
-            <div className="mb-3.5 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white p-2 shadow-xs ring-4 ring-[var(--color-primary)]/10 transition-transform duration-300 hover:scale-105">
+      {/* TOP NAVBAR WITH CORNER LOGIN BUTTON */}
+      <header className="relative z-20 border-b border-white/10 bg-[#031b15]/55 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white p-1.5 shadow-sm">
               {logoIndex < LOGO_SOURCES.length ? (
                 <img
                   src={LOGO_SOURCES[logoIndex]}
-                  alt="Sindh Madressatul Islam University Logo"
+                  alt="SMIU Logo"
                   onError={handleLogoError}
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-xl bg-[var(--color-primary)] text-white">
-                  <GraduationCap className="h-8 w-8" />
-                </div>
+                <GraduationCap className="h-5 w-5 text-[#064e3b]" />
               )}
             </div>
-
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-primary)]">
-              SMIU Academic Management System
-            </p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[var(--color-text-main)] sm:text-[26px]">
-              Sign in to your portal
-            </h1>
-            <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--color-text-muted)] sm:text-[13px]">
-              Select your role format below and enter your official university credentials.
-            </p>
+            <div>
+              <p className="text-sm font-extrabold leading-tight tracking-tight text-white">
+                SMIU Portal
+              </p>
+              <p className="text-[11px] font-medium text-emerald-200/80">
+                University Management System
+              </p>
+            </div>
           </div>
 
-          {/* Role Format Switcher */}
-          <div
-            role="group"
-            aria-label="Select portal role hint"
-            className="mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-main)] p-1"
+          <Button
+            type="button"
+            onClick={() => {
+              setError("");
+              setShowLogin(true);
+            }}
+            className="group h-9 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm transition-all hover:bg-emerald-500 sm:h-10 sm:px-5 sm:text-sm"
           >
-            {ROLE_HINTS.map((item) => {
-              const active = activeHint.id === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveHint(item)}
-                  className={`h-8 rounded-lg text-xs font-semibold tracking-wide transition-all duration-200 ${
-                    active
-                      ? "bg-[var(--color-primary)] text-white shadow-2xs"
-                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]"
-                  }`}
-                >
-                  {item.id}
-                </button>
-              );
-            })}
+            <span>Login</span>
+            <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Button>
+        </div>
+      </header>
+
+      {/* STATIC LANDING HERO & MODULES */}
+      <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-12 sm:px-6 sm:py-16">
+        <div className="max-w-3xl space-y-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-amber-200">
+            <Building2 className="h-3.5 w-3.5 text-amber-300" />
+            <span>ESTABLISHED 1885 · KARACHI, PAKISTAN</span>
           </div>
 
-          {/* Credentials Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-red-700"
-              >
-                {error}
-              </div>
-            )}
+          <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-[54px]">
+            Sindh Madressatul Islam University
+          </h1>
 
-            <div className="space-y-1.5">
-              <Label
-                htmlFor="email"
-                className="block text-xs font-semibold tracking-wide text-[var(--color-text-main)]"
-              >
-                University Email Address
-              </Label>
-              <div className="relative flex items-center">
-                <Mail className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--color-text-muted)]" />
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={activeHint.placeholder}
-                  className="h-11 rounded-xl border-[var(--color-border)] bg-[var(--color-bg-main)] pl-10 pr-3.5 text-sm text-[var(--color-text-main)] transition-colors focus-visible:bg-white"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
+          <p className="max-w-2xl text-sm leading-relaxed text-emerald-100/85 sm:text-base">
+            Alma mater of Quaid-e-Azam Muhammad Ali Jinnah — a unified, role-based
+            digital academic portal for Students, Faculty, and Administration.
+          </p>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <Label
-                  htmlFor="password"
-                  className="text-xs font-semibold tracking-wide text-[var(--color-text-main)]"
-                >
-                  Password
-                </Label>
-                <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
-                  Case-sensitive
-                </span>
-              </div>
-              <div className="relative flex items-center">
-                <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--color-text-muted)]" />
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  className="h-11 rounded-xl border-[var(--color-border)] bg-[var(--color-bg-main)] pl-10 pr-11 text-sm text-[var(--color-text-main)] transition-colors focus-visible:bg-white"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 flex h-7 w-7 items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-black/5 hover:text-[var(--color-text-main)]"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
-
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button
-              type="submit"
-              disabled={loading}
-              className="group mt-2 h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold tracking-wide text-white shadow-sm transition-all hover:bg-[var(--color-primary-hover)]"
+              type="button"
+              size="lg"
+              onClick={() => {
+                setError("");
+                setShowLogin(true);
+              }}
+              className="group h-11 rounded-xl bg-emerald-600 px-6 text-sm font-semibold text-white shadow-md transition-all hover:bg-emerald-500"
             >
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Verifying Credentials...
-                </>
-              ) : (
-                <>
-                  <span>Sign In to Portal</span>
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </>
-              )}
+              <span>Access Dashboard</span>
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Button>
-          </form>
 
-          {/* Footer */}
-          <div className="mt-6 border-t border-[var(--color-border)] pt-4 text-center">
-            <p className="text-[11px] font-medium text-[var(--color-text-muted)]">
-              Sindh Madressatul Islam University · Aiwan-e-Tijarat Road, Karachi
-            </p>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-black/25 px-3.5 py-2.5 text-xs text-emerald-100/90 backdrop-blur-xs">
+              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+              <span>{currentSlide?.caption}</span>
+            </div>
           </div>
-        </main>
-      </div>
+
+          {/* Slide Dots */}
+          <div className="flex items-center gap-1.5 pt-1">
+            {CAMPUS_SLIDES.map((s, idx) => (
+              <button
+                key={s.src}
+                type="button"
+                aria-label={`View campus slide ${idx + 1}`}
+                onClick={() => setSlideIndex(idx)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  idx === slideIndex
+                    ? "w-6 bg-amber-400"
+                    : "w-2 bg-white/30 hover:bg-white/60"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* 4 CORE PORTAL MODULE CARDS */}
+        <section className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PORTAL_MODULES.map(({ icon: Icon, title, desc }) => (
+            <div
+              key={title}
+              className="rounded-2xl border border-white/10 bg-black/25 p-5 backdrop-blur-md transition-all duration-200 hover:border-emerald-400/35 hover:bg-black/35"
+            >
+              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/20">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h2 className="text-sm font-bold text-white">{title}</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/75">
+                {desc}
+              </p>
+            </div>
+          ))}
+        </section>
+      </main>
+
+      {/* SIMPLE FOOTER */}
+      <footer className="relative z-10 border-t border-white/10 bg-[#031b15]/50 py-4 text-center text-[11px] font-medium text-emerald-100/70 backdrop-blur-sm">
+        © {new Date().getFullYear()} Sindh Madressatul Islam University ·
+        Aiwan-e-Tijarat Road, Karachi
+      </footer>
+
+      {/* LOGIN MODAL OVERLAY (OPENS ON CORNER LOGIN BUTTON CLICK) */}
+      {showLogin && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sign in to SMIU Portal"
+          onClick={() => setShowLogin(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative grid w-full max-w-[920px] grid-cols-1 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.97] shadow-[0_24px_70px_-15px_rgba(0,0,0,0.75)] lg:grid-cols-12"
+          >
+            {/* Close Button */}
+            <button
+              type="button"
+              aria-label="Close login modal"
+              onClick={() => setShowLogin(false)}
+              className="absolute right-3.5 top-3.5 z-20 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-black/5 hover:text-[var(--color-text-main)]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {/* LEFT SHOWCASE PANEL (DESKTOP) */}
+            <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-[#064e3b] via-[#053e30] to-[#03261d] p-8 text-white lg:col-span-5 lg:flex">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-emerald-400 to-amber-400"
+              />
+
+              <div className="relative z-10 space-y-5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-200">
+                  <Building2 className="h-3.5 w-3.5 text-amber-300" />
+                  <span>ESTABLISHED 1885 · KARACHI</span>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h2 className="text-[24px] font-extrabold leading-[1.2] tracking-tight text-white">
+                    Sindh Madressatul Islam University
+                  </h2>
+                  <p className="text-[13px] leading-relaxed text-emerald-100/80">
+                    Role-isolated digital portal for students, faculty, and
+                    administration.
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative z-10 space-y-3 border-t border-white/15 pt-5 text-xs text-emerald-50/90">
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                  <span>Secure role-based access & zero data leakage</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                  <span>Timetables, results, assignments, digital IDs & fees</span>
+                </div>
+              </div>
+            </aside>
+
+            {/* RIGHT SIGN-IN FORM */}
+            <div className="flex flex-col justify-center bg-[var(--color-bg-card)] px-5 py-7 sm:px-9 sm:py-9 lg:col-span-7">
+              <div className="mb-6 flex flex-col items-center text-center">
+                <div className="mb-3.5 flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white p-2 shadow-xs ring-4 ring-[var(--color-primary)]/10">
+                  {logoIndex < LOGO_SOURCES.length ? (
+                    <img
+                      src={LOGO_SOURCES[logoIndex]}
+                      alt="Sindh Madressatul Islam University Logo"
+                      onError={handleLogoError}
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center rounded-xl bg-[var(--color-primary)] text-white">
+                      <GraduationCap className="h-8 w-8" />
+                    </div>
+                  )}
+                </div>
+
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--color-primary)]">
+                  SMIU Academic Management System
+                </p>
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[var(--color-text-main)]">
+                  Sign in to your portal
+                </h2>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-[var(--color-text-muted)]">
+                  Select your role format below and enter your official university
+                  credentials.
+                </p>
+              </div>
+
+              {/* Role Format Switcher */}
+              <div
+                role="group"
+                aria-label="Select portal role hint"
+                className="mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-main)] p-1"
+              >
+                {ROLE_HINTS.map((item) => {
+                  const active = activeHint.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveHint(item)}
+                      className={`h-8 rounded-lg text-xs font-semibold tracking-wide transition-all duration-200 ${
+                        active
+                          ? "bg-[var(--color-primary)] text-white shadow-2xs"
+                          : "text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]"
+                      }`}
+                    >
+                      {item.id}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Credentials Form */}
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {error && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-red-700"
+                  >
+                    {error}
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="email"
+                    className="block text-xs font-semibold tracking-wide text-[var(--color-text-main)]"
+                  >
+                    University Email Address
+                  </Label>
+                  <div className="relative flex items-center">
+                    <Mail className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--color-text-muted)]" />
+                    <Input
+                      id="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder={activeHint.placeholder}
+                      className="h-11 rounded-xl border-[var(--color-border)] bg-[var(--color-bg-main)] pl-10 pr-3.5 text-sm text-[var(--color-text-main)] transition-colors focus-visible:bg-white"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label
+                      htmlFor="password"
+                      className="text-xs font-semibold tracking-wide text-[var(--color-text-main)]"
+                    >
+                      Password
+                    </Label>
+                    <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                      Case-sensitive
+                    </span>
+                  </div>
+                  <div className="relative flex items-center">
+                    <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-[var(--color-text-muted)]" />
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      placeholder="••••••••"
+                      className="h-11 rounded-xl border-[var(--color-border)] bg-[var(--color-bg-main)] pl-10 pr-11 text-sm text-[var(--color-text-main)] transition-colors focus-visible:bg-white"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-3 flex h-7 w-7 items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-black/5 hover:text-[var(--color-text-main)]"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="group mt-2 h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold tracking-wide text-white shadow-sm transition-all hover:bg-[var(--color-primary-hover)]"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Verifying Credentials...
+                    </>
+                  ) : (
+                    <>
+                      <span>Sign In to Portal</span>
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </>
+                  )}
+                </Button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
